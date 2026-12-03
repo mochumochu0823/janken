@@ -1,5 +1,5 @@
 from flask import Flask, request, render_template
-import random # ランダムデータ作成のためのライブラリ
+import random  # ランダムデータ作成のためのライブラリ
 
 app = Flask(__name__)
 
@@ -24,14 +24,28 @@ def janken_play():
     name = request.form.get("name")
     if not name:
         name = "名無しさん"
-    
+
     # <input type="radio" id="hand_rock" value="rock" name="hand">
     # <input type="radio" id="hand_scissor" value="scissor" name="hand">
     # <input type="radio" id="hand_paper" value="paper" name="hand">
     hand = request.form.get("hand", None)
 
-    # リストの中からランダムに選ぶ
-    cpu = random.choice(["rock", "scissor", "paper"])
+    # 接待モード（チェックありで "on"、なしなら None）
+    is_settai = bool(request.form.get("is_settai"))
+
+    if is_settai:
+        if hand is None:
+            hand = "rock"
+
+        if hand == "rock":
+            cpu = "scissor"
+        elif hand == "scissor":
+            cpu = "paper"
+        elif hand == "paper":
+            cpu = "rock"
+    else:
+        # リストの中からランダムに選ぶ
+        cpu = random.choice(["rock", "scissor", "paper"])
 
     # じゃんけん処理
     if hand == cpu:
@@ -61,6 +75,7 @@ def janken_play():
                            name=name,
                            hand=hand,
                            cpu=cpu)
+
 
 if __name__ == '__main__':
     # portは適宜書き換えてください
